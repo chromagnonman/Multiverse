@@ -1,0 +1,80 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+data:
+  TELEMETRY_DB_PATH: "/data/telemetry.db"
+  RUST_LOG: "info"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway-sqlite-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: verse-telemetry-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: verse-telemetry-gateway
+  template:
+    metadata:
+      labels:
+        app: verse-telemetry-gateway
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: gateway
+          image: verse-telemetry-gateway:0.1.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: gateway-config
+          ports:
+            - name: metrics
+              containerPort: 9090
+          volumeMounts:
+            - name: sqlite-storage
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+      volumes:
+        - name: sqlite-storage
+          persistentVolumeClaim:
+            claimName: gateway-sqlite-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: verse-telemetry-gateway
+spec:
+  selector:
+    app: verse-telemetry-gateway
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090

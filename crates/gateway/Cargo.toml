@@ -1,0 +1,24 @@
+[package]
+name = "gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+protocol.workspace = true
+storage.workspace = true
+driver-ffi.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+metrics.workspace = true
+metrics-exporter-prometheus.workspace = true
+
+axum = "0.8"
+serde = { version = "1", features = ["derive"]}
+serde_json = "1"
+tower-http = { version = "0.7.1", features = ["fs"]}

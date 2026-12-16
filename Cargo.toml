@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/protocol",
+    "crates/driver-ffi",
+    "crates/storage",
+    "crates/gateway", "crates/ui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# Internal workspace crates
+protocol = { path = "crates/protocol" }
+driver-ffi = { path = "crates/driver-ffi" }
+storage = { path = "crates/storage" }
+
+# Shared external dependencies
+tokio = { version = "1", features = ["full"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+metrics = "0.25.1"
+metrics-exporter-prometheus = "0.19.0"
+
+# Build dependencies (for driver-ffi)
+cc = "1"
+bindgen = "0.73.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"

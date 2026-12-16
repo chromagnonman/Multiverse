@@ -1,0 +1,18 @@
+[package]
+name = "driver-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+protocol.workspace = true
+thiserror.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+bindgen.workspace = true
+
+
