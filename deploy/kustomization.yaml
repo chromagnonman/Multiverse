@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - k8s.yml
+configMapGenerator:
+  - name: grafana-provisioning-datasources
+    files:
+      - grafana/provisioning/datasources/prometheus.yml
+  - name: grafana-provisioning-dashboards
+    files:
+      - grafana/provisioning/dashboards/dashboard.yml
+  - name: grafana-dashboard-files
+    files:
+      - grafana/dashboards/multiverse-gateway.json

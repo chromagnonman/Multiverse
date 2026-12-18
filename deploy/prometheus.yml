@@ -2,6 +2,6 @@ global:
   scrape_interval: 2s
 
 scrape_configs:
-  - job_name: "verse-gateway"
+  - job_name: "multiverse-gateway"
     static_configs:
       - targets: ["gateway:9090"]

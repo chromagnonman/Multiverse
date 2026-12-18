@@ -20,18 +20,18 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: verse-telemetry-gateway
+  name: multiverse-gateway
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: verse-telemetry-gateway
+      app: multiverse-gateway
   template:
     metadata:
       labels:
-        app: verse-telemetry-gateway
+        app: multiverse-gateway
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -43,13 +43,15 @@ spec:
         runAsUser: 10001
         fsGroup: 10001
       containers:
-        - name: gateway
-          image: verse-telemetry-gateway:0.1.0
+        - name: multiverse-gateway
+          image: multiverse-gateway:0.1.0
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
                 name: gateway-config
           ports:
+            - name: http
+              containerPort: 8080
             - name: metrics
               containerPort: 9090
           volumeMounts:
@@ -70,11 +72,160 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: verse-telemetry-gateway
+  name: multiverse-gateway
 spec:
   selector:
-    app: verse-telemetry-gateway
+    app: multiverse-gateway
   ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
     - name: metrics
       port: 9090
       targetPort: 9090
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 2s
+
+    scrape_configs:
+      - job_name: "multiverse-gateway"
+        static_configs:
+          - targets: ["multiverse-gateway:9090"]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: web
+              containerPort: 9090
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+          volumeMounts:
+            - name: prometheus-config
+              mountPath: /etc/prometheus/prometheus.yml
+              subPath: prometheus.yml
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+      volumes:
+        - name: prometheus-config
+          configMap:
+            name: prometheus-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+spec:
+  selector:
+    app: prometheus
+  ports:
+    - name: web
+      port: 9090
+      targetPort: 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: web
+              containerPort: 3000
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: web
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: web
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: admin
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: admin
+          volumeMounts:
+            - name: grafana-provisioning-datasources
+              mountPath: /etc/grafana/provisioning/datasources
+              readOnly: true
+            - name: grafana-provisioning-dashboards
+              mountPath: /etc/grafana/provisioning/dashboards
+              readOnly: true
+            - name: grafana-dashboard-files
+              mountPath: /etc/grafana/dashboards
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+      volumes:
+        - name: grafana-provisioning-datasources
+          configMap:
+            name: grafana-provisioning-datasources
+        - name: grafana-provisioning-dashboards
+          configMap:
+            name: grafana-provisioning-dashboards
+        - name: grafana-dashboard-files
+          configMap:
+            name: grafana-dashboard-files
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+spec:
+  selector:
+    app: grafana
+  ports:
+    - name: web
+      port: 3000
+      targetPort: 3000
