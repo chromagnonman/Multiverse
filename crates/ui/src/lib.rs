@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use dominator::{Dom, clone, events, html};
+use dominator::{clone, events, html, Dom};
 use futures_signals::signal::{Mutable, SignalExt};
 use gloo_net::http::Request;
 use gloo_timers::future::TimeoutFuture;
@@ -46,12 +46,18 @@ impl App {
     fn send_command(state: &Rc<Self>, payload: &'static str) {
         let state = Rc::clone(state);
         wasm_bindgen_futures::spawn_local(async move {
-            let res = Request::post("/api/command")
+            let request = match Request::post("/api/command")
                 .header("Content-Type", "application/json")
                 .body(payload)
-                .unwrap()
-                .send()
-                .await;
+            {
+                Ok(request) => request,
+                Err(_) => {
+                    state.status.set("Command failed".to_string());
+                    return;
+                }
+            };
+
+            let res = request.send().await;
 
             match res {
                 Ok(r) if r.ok() => state.status.set(format!("Dispatched: {payload}")),

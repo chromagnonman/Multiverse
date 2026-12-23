@@ -1,4 +1,4 @@
-use crate::{fsm::FULL_SOC_PERCENT, ParseError, TelemetryFrame};
+use crate::{ParseError, TelemetryFrame, fsm::FULL_SOC_PERCENT};
 
 use core::fmt;
 use core::fmt::Display;
