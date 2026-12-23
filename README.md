@@ -1,5 +1,7 @@
 # Multiverse
 
+[![CI](https://github.com/chromagnonman/Multiverse/actions/workflows/ci.yml/badge.svg)](https://github.com/chromagnonman/Multiverse/actions/workflows/ci.yml)
+
 Multiverse is a Rust fleet gateway with a browser UI, an HTTP API, telemetry storage, and Prometheus metrics. The gateway serves the UI and API on port `8080`; metrics are served on port `9090`.
 
 The current hardware driver and cloud uplink are simulations. The app generates telemetry for three simulated assets, alternates between online and offline uplink states, buffers telemetry in SQLite while offline, and accepts charge, discharge, stop, and clear-fault commands. It is not connected to real batteries or a cloud service yet.
@@ -8,7 +10,7 @@ The current hardware driver and cloud uplink are simulations. The app generates 
 
 - **Docker Compose:** Docker Engine and the Docker Compose plugin. This is all that is needed to build and run the app with Compose; the image build installs the UI build tools and compiles the UI.
 - **Kubernetes:** Docker Desktop Kubernetes or another cluster, `kubectl`, and permission to deploy workloads. The cluster needs a storage class that can provision the SQLite persistent volume. For the Docker Desktop kind setup below, install the `kind` CLI to load the locally built image into the cluster.
-- **Local Rust development:** Rust 1.85 or newer, the `wasm32-unknown-unknown` target, and Trunk. Install the target and Trunk with the commands in [Run locally without Docker](#run-locally-without-docker).
+- **Local Rust development:** Rust 1.89 or newer, the `wasm32-unknown-unknown` target, and Trunk. Install the target and Trunk with the commands in [Run locally without Docker](#run-locally-without-docker).
 
 ## Run with Docker Compose
 
