@@ -1,6 +1,6 @@
 # Multiverse
 
-[![CI](https://github.com/chromagnonman/Multiverse/actions/workflows/ci.yml/badge.svg)](https://github.com/chromagnonman/Multiverse/actions/workflows/ci.yml)
+[![Linux](https://img.shields.io/github/actions/workflow/status/chromagnonman/Multiverse/ci.yml?logo=github&label=Linux)](https://github.com/chromagnonman/Multiverse/actions/workflows/ci.yml)
 
 Multiverse is a Rust fleet gateway with a browser UI, an HTTP API, telemetry storage, and Prometheus metrics. The gateway serves the UI and API on port `8080`; metrics are served on port `9090`.
 
