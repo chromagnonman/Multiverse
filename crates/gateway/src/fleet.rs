@@ -232,6 +232,7 @@ fn unix_timestamp() -> i64 {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod integration_tests {
     use super::{AssetReading, TelemetryMetrics};
     use protocol::{

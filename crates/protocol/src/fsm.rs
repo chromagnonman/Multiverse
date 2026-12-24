@@ -130,16 +130,14 @@ impl BatteryController {
                     soc_percent: frame.soc_percent,
                 },
             }
-        } else {
-            if matches!(self.asset_state, AssetState::Charging { .. })
-                && frame.soc_percent >= FULL_SOC_PERCENT
-            {
-                self.asset_state = AssetState::Idle;
-            } else if matches!(self.asset_state, AssetState::Discharging { .. })
-                && frame.soc_percent <= LOW_SOC_PERCENT
-            {
-                self.asset_state = AssetState::Idle
-            }
+        } else if matches!(self.asset_state, AssetState::Charging { .. })
+            && frame.soc_percent >= FULL_SOC_PERCENT
+        {
+            self.asset_state = AssetState::Idle;
+        } else if matches!(self.asset_state, AssetState::Discharging { .. })
+            && frame.soc_percent <= LOW_SOC_PERCENT
+        {
+            self.asset_state = AssetState::Idle
         }
         self.last_soc_percent = frame.soc_percent;
         self.asset_state
@@ -212,6 +210,7 @@ impl BatteryController {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

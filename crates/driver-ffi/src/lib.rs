@@ -90,6 +90,7 @@ impl Drop for HardwareDriver {
 unsafe impl Send for HardwareDriver {}
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::{DriverError, HardwareDriver};
 

@@ -25,6 +25,9 @@ jobs:
         with:
           components: clippy, rustfmt
 
+      - name: Cache Rust dependencies and build artifacts
+        uses: Swatinem/rust-cache@v2
+
       - name: Install bindgen prerequisites
         run: sudo apt-get update && sudo apt-get install --yes libclang-dev
 

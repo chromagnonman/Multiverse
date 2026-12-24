@@ -136,6 +136,7 @@ impl TryFrom<&[u8]> for TelemetryFrame {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
     use ParseError::*;
@@ -179,7 +180,7 @@ mod tests {
             .fold(0, |checksum, byte| checksum ^ byte);
         assert_eq!(
             TelemetryFrame::try_from(bytes.as_slice()),
-            Err(InvalidHeader([b'V', b'V']))
+            Err(InvalidHeader(*b"VV"))
         );
     }
 
