@@ -68,22 +68,21 @@ impl App {
 
     fn render(state: &Rc<Self>) -> Dom {
         html!("div", {
-            .style("font-family", "system-ui, sans-serif")
-            .style("max-width", "480px")
-            .style("margin", "2rem auto")
+            .class("app")
             .children(&mut [
-                html!("h2", { .text("Verse Edge Fleet Controller") }),
+                html!("h2", { .class("app__title").text("Verse Edge Fleet Controller") }),
                 html!("p", {
+                    .class("app__status")
                     .text_signal(state.status.signal_cloned().map(|s| format!("Status: {s}")))
                 }),
                 html!("p", {
+                    .class("app__metrics")
                     .text_signal(state.snapshot.signal_cloned().map(|s| {
                         format!("Published: {} | SQLite Buffered: {}", s.published, s.buffered)
                     }))
                 }),
                 html!("div", {
-                    .style("display", "flex")
-                    .style("gap", "0.5rem")
+                    .class("app__actions")
                     .children(&mut [
                         Self::action_btn(state, "Charge 25 kW", r#"{"action":"charge","kw":25}"#),
                         Self::action_btn(state, "Discharge 25 kW", r#"{"action":"discharge","kw":25}"#),
@@ -97,6 +96,7 @@ impl App {
 
     fn action_btn(state: &Rc<Self>, label: &str, payload: &'static str) -> Dom {
         html!("button", {
+            .class("app__button")
             .text(label)
             .event(clone!(state => move |_: events::Click| {
                 Self::send_command(&state, payload);
