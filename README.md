@@ -123,7 +123,7 @@ Remove the Kubernetes resources with `kubectl delete -k deploy/`. This also dele
 
 ## Run locally without Docker
 
-Install Rust 1.85 or newer, the `wasm32-unknown-unknown` target, and Trunk:
+Install Rust 1.89 or newer, the `wasm32-unknown-unknown` target, and Trunk:
 
 ```sh
 rustup target add wasm32-unknown-unknown
