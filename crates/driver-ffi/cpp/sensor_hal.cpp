@@ -62,7 +62,7 @@ extern "C" {
         if (!handle->connected) {
             return HAL_ERR_DISCONNECTED;
         }
-        if (std::abs(target_kw) > 150) {
+        if (target_kw < -150 || target_kw > 150) {
             return HAL_ERR_OUT_OF_RANGE;
         }
 

@@ -134,6 +134,16 @@ mod tests {
     }
 
     #[test]
+    fn minimum_integer_target_is_out_of_range() {
+        let mut driver = HardwareDriver::new(1, 50).expect("driver creation should succeed");
+
+        assert!(matches!(
+            driver.set_target_kw(i32::MIN),
+            Err(DriverError::OutOfRange)
+        ));
+    }
+
+    #[test]
     fn disconnected_driver_returns_error_and_can_reconnect() {
         let mut driver = HardwareDriver::new(1, 50).expect("driver creation should succeed");
 

@@ -83,7 +83,7 @@ impl GridAsset for BatteryBank {
     }
 
     fn set_power_target_kw(&mut self, kilowatt: i32) -> Result<(), ControlError> {
-        if kilowatt.abs() > self.max_charge_kw {
+        if self.max_charge_kw < 0 || kilowatt.unsigned_abs() > self.max_charge_kw as u32 {
             return Err(ControlError::ExceedsMaxCapacity {
                 max: self.max_charge_kw,
                 actual: kilowatt,
@@ -187,6 +187,29 @@ mod tests {
                 current_ma: -12_500,
                 temp_deci_c: 248,
                 soc_percent: 85,
+            })
+        );
+    }
+
+    #[test]
+    fn battery_rejects_minimum_integer_target() {
+        let mut battery = BatteryBank {
+            telemetry: TelemetryFrame {
+                asset_id: 1,
+                voltage_mv: 48_000,
+                current_ma: 0,
+                temp_deci_c: 200,
+                soc_percent: 50,
+            },
+            target_kw: 0,
+            max_charge_kw: 100,
+        };
+
+        assert_eq!(
+            battery.set_power_target_kw(i32::MIN),
+            Err(ControlError::ExceedsMaxCapacity {
+                max: 100,
+                actual: i32::MIN,
             })
         );
     }
