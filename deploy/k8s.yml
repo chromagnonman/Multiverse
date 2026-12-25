@@ -135,7 +135,7 @@ spec:
     spec:
       containers:
         - name: prometheus
-          image: prom/prometheus:latest
+          image: prom/prometheus:v3.17.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: web
@@ -187,7 +187,7 @@ spec:
     spec:
       containers:
         - name: grafana
-          image: grafana/grafana:latest
+          image: grafana/grafana:13.4.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: web
