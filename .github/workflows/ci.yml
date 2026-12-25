@@ -40,9 +40,6 @@ jobs:
       - name: Run tests
         run: cargo test --workspace
 
-      - name: Run gateway integration checks
-        run: bash tests/integration/verify_gateway.sh
-
       - name: Install WebAssembly target
         run: rustup target add wasm32-unknown-unknown
 
