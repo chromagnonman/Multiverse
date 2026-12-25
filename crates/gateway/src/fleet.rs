@@ -60,7 +60,9 @@ impl TelemetryMetrics {
                                 Ok(AssetState::Discharging { target_kw }) => {
                                     set_hardware_target(Arc::clone(&hw_driver), -i32::from(target_kw)).await;
                                 }
-                                Ok(_) => {}
+                                Ok(AssetState::Idle | AssetState::Faulted { .. }) => {
+                                    set_hardware_target(Arc::clone(&hw_driver), 0).await;
+                                }
                                 Err(error) => tracing::warn!(%error, "Rejected battery command"),
                             }
                         }
@@ -95,7 +97,17 @@ impl TelemetryMetrics {
                         }
                     };
 
+                    let previous_state = battery_controller.state();
                     let asset_state = battery_controller.on_telemetry(&frame);
+                    let was_active = matches!(
+                        previous_state,
+                        AssetState::Charging { .. } | AssetState::Discharging { .. }
+                    );
+                    if matches!(asset_state, AssetState::Faulted { .. })
+                        || (was_active && matches!(asset_state, AssetState::Idle))
+                    {
+                        set_hardware_target(Arc::clone(&hw_driver), 0).await;
+                    }
                     tracing::info!("Sending asset reading: {asset_state:?}");
 
                     let asset_read = AssetReading {
@@ -287,6 +299,43 @@ mod integration_tests {
             loop {
                 let reading = asset_rx.recv().await.expect("worker remains active");
                 if reading.frame.current_ma == -5_000 && reading.frame.temp_deci_c == 252 {
+                    break;
+                }
+            }
+        })
+        .await?;
+
+        drop(cmd_tx);
+        worker.await??;
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn stop_command_resets_hardware_current() -> anyhow::Result<()> {
+        let (asset_tx, mut asset_rx) = tokio::sync::mpsc::channel(8);
+        let (cmd_tx, _) = tokio::sync::broadcast::channel(4);
+        let worker = tokio::spawn(TelemetryMetrics::run_asset_worker(
+            1,
+            asset_tx,
+            cmd_tx.subscribe(),
+        ));
+
+        cmd_tx.send(Command::SetCharge { kw: 25 })?;
+        timeout(Duration::from_secs(3), async {
+            loop {
+                let reading = asset_rx.recv().await.expect("worker remains active");
+                if reading.frame.current_ma == 5_000 {
+                    break;
+                }
+            }
+        })
+        .await?;
+
+        cmd_tx.send(Command::Stop)?;
+        timeout(Duration::from_secs(3), async {
+            loop {
+                let reading = asset_rx.recv().await.expect("worker remains active");
+                if reading.frame.current_ma == 0 {
                     break;
                 }
             }
