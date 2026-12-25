@@ -31,6 +31,14 @@ pub struct TelemetryMetrics {
 }
 
 impl TelemetryMetrics {
+    pub fn from_store(telemetry_store: &TelemetryStore) -> anyhow::Result<Self> {
+        let buffered = u64::try_from(telemetry_store.pending_count()?)?;
+        Ok(Self {
+            published: AtomicU64::new(0),
+            buffered: AtomicU64::new(buffered),
+        })
+    }
+
     pub async fn run_asset_worker(
         asset_id: u8,
         read_asset_tx: tokio::sync::mpsc::Sender<AssetReading>,
@@ -381,11 +389,7 @@ mod integration_tests {
     #[tokio::test]
     async fn uplink_publishes_and_acknowledges_buffered_batch() -> anyhow::Result<()> {
         let (asset_tx, mut asset_rx) = tokio::sync::mpsc::channel(1);
-        let metrics = Arc::new(TelemetryMetrics {
-            published: AtomicU64::new(0),
-            buffered: AtomicU64::new(3),
-        });
-        let store = Arc::new(Mutex::new(TelemetryStore::open_in_memory()?));
+        let store = TelemetryStore::open_in_memory()?;
         let frame = TelemetryFrame {
             asset_id: 1,
             voltage_mv: 48_000,
@@ -394,11 +398,12 @@ mod integration_tests {
             soc_percent: 50,
         };
         {
-            let store = store.lock().unwrap();
             for recorded_at in 1..=3 {
                 store.enqueue(recorded_at, &frame)?;
             }
         }
+        let metrics = Arc::new(TelemetryMetrics::from_store(&store)?);
+        let store = Arc::new(Mutex::new(store));
 
         asset_tx
             .send(AssetReading {

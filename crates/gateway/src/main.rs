@@ -2,7 +2,7 @@ pub mod fleet;
 pub mod web;
 
 use fleet::TelemetryMetrics;
-use std::sync::{Arc, Mutex, atomic::AtomicU64};
+use std::sync::{Arc, Mutex};
 use storage::TelemetryStore;
 use web::AppState;
 
@@ -20,15 +20,12 @@ async fn main() -> anyhow::Result<()> {
 
     let (cmd_tx, _) = tokio::sync::broadcast::channel::<protocol::fsm::Command>(16);
 
-    let fleet_metrics = Arc::new(TelemetryMetrics {
-        published: AtomicU64::new(0),
-        buffered: AtomicU64::new(0),
-    });
-
     let telemetry_store = match std::env::var("TELEMETRY_DB_PATH") {
-        Ok(path) => Arc::new(Mutex::new(TelemetryStore::open(path)?)),
-        Err(_) => Arc::new(Mutex::new(TelemetryStore::open_in_memory()?)),
+        Ok(path) => TelemetryStore::open(path)?,
+        Err(_) => TelemetryStore::open_in_memory()?,
     };
+    let fleet_metrics = Arc::new(TelemetryMetrics::from_store(&telemetry_store)?);
+    let telemetry_store = Arc::new(Mutex::new(telemetry_store));
 
     let asset_workers = (1..=3)
         .map(|asset_id| {
