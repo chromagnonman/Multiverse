@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
+import argparse
 import sqlite3
 import struct
-import sys
 from functools import reduce
 from operator import xor
 
@@ -35,13 +35,24 @@ def verify_and_decode(blob: bytes) -> dict:
 
 
 def main() -> int:
-    db_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/verse_verify.db"
-    with sqlite3.connect(db_path) as conn:
+    parser = argparse.ArgumentParser(description="Inspect and validate buffered telemetry frames.")
+    parser.add_argument("database", help="Path to the gateway SQLite database")
+    parser.add_argument(
+        "--require-rows",
+        action="store_true",
+        help="Fail if the telemetry buffer is empty",
+    )
+    args = parser.parse_args()
+
+    with sqlite3.connect(args.database) as conn:
         rows = conn.execute(
             "SELECT id, recorded_at, payload FROM telemetry_buffer ORDER BY id ASC LIMIT 10"
         ).fetchall()
 
-    print(f"Decoded {len(rows)} buffered frame(s) from {db_path}:")
+    if args.require_rows and not rows:
+        raise SystemExit("No buffered telemetry frames found.")
+
+    print(f"Decoded {len(rows)} buffered frame(s) from {args.database}:")
     for row_id, recorded_at, payload in rows:
         decoded = verify_and_decode(payload)
         print(f"  row={row_id} ts={recorded_at} -> {decoded}")
