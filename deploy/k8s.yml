@@ -54,6 +54,27 @@ spec:
               containerPort: 8080
             - name: metrics
               containerPort: 9090
+          startupProbe:
+            httpGet:
+              path: /api/fleet
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/fleet
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/fleet
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
           volumeMounts:
             - name: sqlite-storage
               mountPath: /data
