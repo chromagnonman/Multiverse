@@ -1,6 +1,9 @@
 use std::{env, error::Error, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
+    println!("cargo:rerun-if-changed=cpp/sensor_hal.cpp");
+    println!("cargo:rerun-if-changed=cpp/sensor_hal.hpp");
+
     cc::Build::new()
         .cpp(true)
         .file("cpp/sensor_hal.cpp")
